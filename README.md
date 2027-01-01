@@ -4,7 +4,7 @@ When Ready waits until one command succeeds and then runs a second command in th
 
 ## What It Does
 
-You add a job with two commands. By default, the check command (`--until`) runs once a minute until it exits with code 0. Then the job command (`--then`) starts in a hidden window, and its output goes to a log file. A Windows scheduled task does the checking by running `when_ready.py tick` every minute.
+You add a job that is made of two commands. By default, the check command (`--until`) runs once a minute until it exits with code 0. Then the job command (`--then`) starts in a hidden window, and its output goes to a log file. A Windows scheduled task does the checking by running `when_ready.py tick` every minute.
 
 A job gives up after 24 hours by default. Finished jobs stay in the `state\done` folder next to `when_ready.py` for 14 days and then go to the Recycle Bin.
 
@@ -23,9 +23,9 @@ cd When-Ready
 powershell -ExecutionPolicy Bypass -File .\install-task.ps1
 ```
 
-The last command registers a scheduled task named `when-ready` for the current user. It runs every minute while you are signed in. The script takes three options: `-TaskName <name>` gives the task another name, `-Highest` runs it with the highest rights of your account, and `-Remove` deletes it again.
+`install-task.ps1` registers a scheduled task named `when-ready` for the current user. The task runs every minute while you are signed in. `install-task.ps1` takes three options: `-TaskName <name>` gives the task another name, `-Highest` runs it with the highest rights of your account, and `-Remove` deletes it again.
 
-To run the tests, enter `python -m unittest test_when_ready.py` in the same folder.
+To run the tests, enter `python -m unittest test_when_ready.py` in the `When-Ready` folder.
 
 ## Use
 
@@ -56,7 +56,7 @@ Set the user environment variable `WHEN_READY_NOTIFY_COMMAND` to your notificati
 
 - `WHEN_READY_JOB_ID`
 - `WHEN_READY_STATUS`: `succeeded`, `failed`, `given_up` (stopped waiting) or `cut_off` (interrupted)
-- `WHEN_READY_TITLE`
+- `WHEN_READY_TITLE`, the title you gave with `--title` in `add`
 - `WHEN_READY_EXIT_CODE`
 - `WHEN_READY_CHAT_ID`, the value of `--chat`
 
@@ -64,7 +64,7 @@ Your script must exit with code 0 when it has delivered the message. Otherwise W
 
 ## Limits
 
-- Both commands run in `cmd.exe`, so its quoting rules apply. When Ready refuses a command in which a quoted text starts with `\"`. Write a plain `"` there.
+- Both commands run in `cmd.exe`, so its quoting rules apply.
 - `cancel` does not stop a job command that has already started.
-- The check command is stopped after 50 seconds and counts as not ready.
-- A job added with `--chat` needs a notification command. Without one, a job that should notify stays in the active list and tries again for 14 days.
+- When Ready stops a check command after 50 seconds and treats the check as failed.
+- Set up a notification command before you use `--chat`. Otherwise When Ready keeps trying to send the message for 14 days, and the job stays in the active list all that time.
